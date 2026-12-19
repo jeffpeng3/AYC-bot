@@ -1,7 +1,5 @@
 import logging
-from asyncio import create_task
 from discord import (
-    AllowedMentions,
     Bot,
     Member,
     VoiceState,
@@ -14,9 +12,6 @@ logger = logging.getLogger(__name__)
 
 
 class voice_rank:
-    def __init__(self, bot: Bot):
-        super().__init__(bot, "VOICE_WEBHOOK")
-
     @Cog.listener("on_voice_state_update")
     async def on_voice_state_update(
         self, member: Member, before: VoiceState, after: VoiceState
@@ -41,4 +36,4 @@ class voice_rank:
 
 
 def setup(bot: Bot):
-    bot.add_cog(voice_rank(bot))
+    bot.add_cog(voice_rank())
