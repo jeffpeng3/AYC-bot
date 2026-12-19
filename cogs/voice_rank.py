@@ -1,5 +1,6 @@
 import logging
 from discord import (
+    AllowedMentions,
     Bot,
     Member,
     VoiceState,
@@ -30,8 +31,9 @@ class voice_rank(Cog):
         if not isinstance(after.channel, Messageable):
             logger.warning("這她媽為什麼不能傳訊息==")
         await after.channel.send(
-            f"恭喜 {member.mention} 領先全服 {percentage:.1f} 的人搶先加入語音",
+            f"恭喜 {member.mention} 領先全服 {100*percentage:.1f}% 的人搶先加入語音",
             silent=True,
+            allowed_mentions=AllowedMentions.none()
         )
 
 
