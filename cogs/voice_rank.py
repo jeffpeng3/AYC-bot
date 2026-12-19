@@ -29,7 +29,7 @@ class voice_rank(Cog):
         percentage = min(percentage, 0.999)
         if not isinstance(after.channel, Messageable):
             logger.warning("這她媽為什麼不能傳訊息==")
-        after.channel.send(
+        await after.channel.send(
             f"恭喜 {member.mention} 領先全服 {percentage:.1f} 的人搶先加入語音",
             silent=True,
         )
