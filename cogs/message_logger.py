@@ -1,13 +1,14 @@
 from asyncio import create_task, gather
+
 from discord import (
     AllowedMentions,
     Bot,
-    Guild,
     Message,
     RawMessageDeleteEvent,
     RawMessageUpdateEvent,
 )
 from discord.ext.commands import Cog
+
 from core.webhook_logger import WebhookLogger
 
 IGNORED_CHANNEL_IDS = [1099435386113105992]

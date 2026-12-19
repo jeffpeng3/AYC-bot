@@ -1,7 +1,6 @@
 from json import dump, load
 from os import makedirs
 
-
 DATA_DIR = "data"
 REGION_FILE = f"{DATA_DIR}/region.json"
 EMOJI_FILE = f"{DATA_DIR}/emoji.json"

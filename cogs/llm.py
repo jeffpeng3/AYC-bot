@@ -1,14 +1,16 @@
-from discord import Bot, Message, Thread, TextChannel
+from asyncio import create_task
+
+from aiohttp import ClientSession
+from discord import Bot, Message, TextChannel, Thread
 from discord.ext.commands import Cog
 from google import genai
 from google.genai.chats import AsyncChat
 from google.genai.types import Content
-from core.shared import get_client
-from aiohttp import ClientSession
-from asyncio import create_task
-from core.utils import parse_message, split_markdown_text
+
 from core.config import LLM_MODEL
 from core.llm_config import make_llm_config
+from core.shared import get_client
+from core.utils import parse_message, split_markdown_text
 
 THREAD_AUTO_ARCHIVE_DURATION = 60
 THREAD_HISTORY_LIMIT = 10
@@ -113,7 +115,7 @@ class llm(Cog):
                 chunks = await split_markdown_text(text)
                 for chunk in chunks:
                     await thread.send(chunk)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 await thread.send(str(e))
 
 

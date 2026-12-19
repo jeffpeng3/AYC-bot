@@ -1,20 +1,22 @@
 from asyncio import sleep
+
 from discord import (
     ApplicationContext,
+    Bot,
     Interaction,
     Message,
-    Bot,
     default_permissions,
     message_command,
 )
 from discord.ext.commands import Cog
-from core.emoji_list import Emoji
-from discord.ui.modal import Modal
 from discord.ui.input_text import InputText
+from discord.ui.modal import Modal
 from google import genai
-from core.utils import parse_message
+
 from core.config import LLM_MODEL
+from core.emoji_list import Emoji
 from core.llm_config import make_llm_config
+from core.utils import parse_message
 
 MAD_DELAY = 30
 DELETE_AFTER = 1
@@ -35,7 +37,7 @@ class msg_command(Cog):
         await sleep(MAD_DELAY)
         try:
             await message.delete()
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
 
     @message_command(name="gemini")

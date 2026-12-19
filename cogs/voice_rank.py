@@ -1,5 +1,6 @@
-from time import time
 import logging
+from time import time
+
 from discord import (
     AllowedMentions,
     Bot,

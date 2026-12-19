@@ -1,5 +1,9 @@
+from typing import ClassVar
+
+
 class Emoji:
-    single_word = {
+    
+    single_word: ClassVar = {
         "a": ["🇦", "🅰"],
         "b": ["🇧", "🅱"],
         "c": ["🇨", "©"],
@@ -45,7 +49,7 @@ class Emoji:
         "#": ["#️⃣"],
         " ": ["▪", "◾", "➖", "◼", "⬛", "⚫", "🖤", "🕶"],
     }
-    multi_word = {
+    multi_word: ClassVar[dict[str,list[str]]] = {
         "wc": ["🚾"],
         "back": ["🔙"],
         "end": ["🔚"],

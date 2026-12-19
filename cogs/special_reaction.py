@@ -1,14 +1,15 @@
 import logging
 from asyncio import create_task
+
 from discord import (
-    Message,
     Bot,
+    Message,
     Reaction,
     User,
     VoiceChannel,
 )
-from discord.ext.commands import Cog
 from discord.abc import GuildChannel
+from discord.ext.commands import Cog
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ class special_reaction(Cog):
         if ELECTRIC_TRIGGER in message.content:
             try:
                 await message.add_reaction(ELECTRIC_EMOJI)
-            except Exception:
+            except Exception:  # noqa: BLE001, S110
                 pass
 
     async def _handle_chicken_reaction(self, reaction: Reaction, user: User) -> None:
@@ -71,8 +72,8 @@ class special_reaction(Cog):
             match reaction.emoji:
                 case "🐔" if reaction.message.author.id == JJ_USER_ID:
                     await self._handle_chicken_reaction(reaction, user)
-        except Exception as e:
-            logger.exception("special_reaction 錯誤: %s", e)
+        except Exception:
+            logger.exception("special_reaction 錯誤")
 
 
 def setup(bot: Bot):

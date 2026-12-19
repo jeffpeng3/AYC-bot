@@ -1,12 +1,13 @@
 from google.genai.types import (
-    Tool,
     GenerateContentConfig,
     GoogleSearch,
-    SafetySetting,
-    HarmCategory,
     HarmBlockThreshold,
+    HarmCategory,
+    SafetySetting,
+    Tool,
 )
-from core.config import LLM_TEMPERATURE, LLM_MAX_OUTPUT_TOKENS
+
+from core.config import LLM_MAX_OUTPUT_TOKENS, LLM_TEMPERATURE
 
 
 def make_llm_config(system_instruction: str) -> GenerateContentConfig:

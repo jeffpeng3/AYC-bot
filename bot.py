@@ -8,19 +8,20 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
-from discord.ext.commands import is_owner
-from discord.commands import option
+from asyncio import Event, new_event_loop
+
 from discord import (
     ApplicationContext,
+    AutocompleteContext,
+    AutoShardedBot,
+    Bot,
     Intents,
     Message,
-    AutoShardedBot,
-    AutocompleteContext,
     User,
     default_permissions,
 )
-from asyncio import Event, new_event_loop
-from discord import Bot
+from discord.commands import option
+from discord.ext.commands import is_owner
 
 from core.shared import close_client
 
@@ -57,7 +58,7 @@ async def on_ready():
             try:
                 bot.load_extension(f"cogs.{filename[:-3]}")
                 logger.info("load %s done", filename)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 logger.error("Failed to load %s: %s", filename, e)
     await bot.sync_commands()
     logger.info("-------------")
@@ -77,7 +78,7 @@ async def list_not_loaded_cog(ctx: AutocompleteContext) -> list[str]:
     all_cog_list_with_extension = filter(
         lambda name: name.endswith(".py"), listdir("cogs")
     )
-    all_cog_list = map(lambda name: name[:-3], all_cog_list_with_extension)
+    all_cog_list = (name[:-3] for name in all_cog_list_with_extension)
     loaded_cog_list = bot.cogs.keys()
     not_loaded_cog_list = list(set(all_cog_list) - set(loaded_cog_list))
 

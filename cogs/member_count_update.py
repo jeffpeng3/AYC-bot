@@ -1,6 +1,6 @@
 from discord import (
-    Member,
     Bot,
+    Member,
     TextChannel,
 )
 from discord.ext.commands import Cog

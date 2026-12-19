@@ -1,8 +1,9 @@
 from discord import (
-    Thread,
     Bot,
+    Thread,
 )
 from discord.ext.commands import Cog
+
 
 class thread_about(Cog):
     def __init__(self, bot: Bot):

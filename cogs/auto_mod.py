@@ -1,6 +1,8 @@
-from discord import Member, Bot, VoiceState, VoiceRegion
-from discord.ext.commands import Cog
 from time import time_ns
+
+from discord import Bot, Member, VoiceRegion, VoiceState
+from discord.ext.commands import Cog
+
 from core.config import runtime
 
 ENTRY_CHANNEL_ID = 1153635272840458270

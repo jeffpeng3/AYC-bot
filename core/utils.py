@@ -1,10 +1,12 @@
+import re
+
 from discord import Message
 from google.genai.types import (
-    Part,
     Blob,
+    Part,
 )
+
 from core.shared import get_client
-import re
 
 MAX_LENGTH = 2000
 CODE_BLOCK_LANG = "python"
@@ -16,6 +18,20 @@ CODE_BLOCK_END_SAVE = 10
 PREFIX_TEXT_MIN_LENGTH = 100
 PUNCTUATION = '。！？'
 COMMA_PUNCTUATION = '，、；'
+
+
+def _is_good_split_point(text: str, i: int) -> bool:
+    """判斷 i 位置是否為好的切分點：句號標點、段落斷行、逗號標點。"""
+    if text[i] in PUNCTUATION:
+        return True
+    if text[i] == "\n" and i > 0 and text[i - 1] == "\n":
+        return True
+    return text[i] in COMMA_PUNCTUATION
+
+
+def _fits_chunk(i: int, current_pos: int, max_allowed_pos: int) -> bool:
+    """切分點是否在可用範圍內且已滿 MIN_CHUNK_SIZE。"""
+    return current_pos + MIN_CHUNK_SIZE <= i + 1 <= max_allowed_pos
 IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 MIME_TYPE_MAP = {
     "png": "image/png",
@@ -123,18 +139,9 @@ async def split_markdown_text(text: str, max_length: int = MAX_LENGTH) -> list[s
         if best_pos == end_pos:
             for i in range(end_pos - 1, current_pos, -1):
                 max_allowed_pos = current_pos + max_length
-                if text[i] in PUNCTUATION:
-                    if i + 1 <= max_allowed_pos and i + 1 - current_pos >= MIN_CHUNK_SIZE:
-                        best_pos = i + 1
-                        break
-                elif text[i] == '\n' and i > 0 and text[i-1] == '\n':
-                    if i + 1 <= max_allowed_pos and i + 1 - current_pos >= MIN_CHUNK_SIZE:
-                        best_pos = i + 1
-                        break
-                elif text[i] in COMMA_PUNCTUATION:
-                    if i + 1 <= max_allowed_pos and i + 1 - current_pos >= MIN_CHUNK_SIZE:
-                        best_pos = i + 1
-                        break
+                if _is_good_split_point(text, i) and _fits_chunk(i, current_pos, max_allowed_pos):
+                    best_pos = i + 1
+                    break
 
         if best_pos == end_pos:
             remaining = len(text) - current_pos

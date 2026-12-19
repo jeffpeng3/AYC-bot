@@ -1,15 +1,16 @@
+from os import getenv
+
+from cloudflare import AsyncCloudflare
+from cloudflare.types.dns.record_create_params import SRVRecordData
 from discord import (
     ApplicationContext,
-    Embed,
     Bot,
-    option,
+    Embed,
     OptionChoice,
+    option,
     slash_command,
 )
 from discord.ext.commands import Cog
-from cloudflare import AsyncCloudflare
-from cloudflare.types.dns.record_create_params import SRVRecordData
-from os import getenv
 
 GUILD_ID = 624590181298601985
 PORT_MIN = 20000
@@ -18,6 +19,10 @@ TTL = 1
 COLOR_PENDING = 0xFFFF00
 COLOR_SUCCESS = 0x00FF00
 COLOR_ERROR = 0xFF0000
+
+class DomainNotFoundException(Exception):
+    def __init__(self, *args):
+        super().__init__(*args)
 
 class cf_command(Cog):
     def __init__(self, bot: Bot) -> None:
@@ -37,7 +42,7 @@ class cf_command(Cog):
         try:
             zones = await self.cf.zones.list(name=self.domain)
             if len(zones.result) == 0:
-                raise Exception(f"找不到網域 {self.domain}")
+                raise (f"找不到網域 {self.domain}")
             zone_id = zones.result[0].id
             dest_ip = f"sub.{self.domain}"
             data = SRVRecordData(
@@ -51,7 +56,7 @@ class cf_command(Cog):
             )
             embed = Embed(title="新增DNS紀錄成功", description=f"網域: {name}.sub.{self.domain}\n指向: sub.{self.domain}:{port}", color=COLOR_SUCCESS)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             embed = Embed(title="新增DNS紀錄失敗", description=f"網域: {name}.sub.{self.domain}\n指向: sub.{self.domain}:{port}\n錯誤訊息: {e}", color=COLOR_ERROR)
         await ctx.edit(embed=embed)
 
