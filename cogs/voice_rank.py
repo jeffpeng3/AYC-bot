@@ -21,11 +21,11 @@ class voice_rank(Cog):
             return
         if before.channel and before.channel.id != ENTRY_CHANNEL_ID:
             return
-        base = member.guild.member_count
-        if base == 0:
+        base = member.guild.member_count - 1
+        if base <= 0:
             logger.warning("這人數他媽的怎麼能為零阿")
             return
-        current = len(after.channel.members)
+        current = len(after.channel.members) - 1
         percentage = 1 - (current / base)
         percentage = min(percentage, 0.999)
         if not isinstance(after.channel, Messageable):
