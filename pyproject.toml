@@ -12,6 +12,5 @@ dependencies = [
     "setuptools",
     "cloudflare>=3.1.1",
 ]
-readme = "README.md"
 requires-python = ">= 3.14"
 

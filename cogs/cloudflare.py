@@ -42,7 +42,7 @@ class cf_command(Cog):
         try:
             zones = await self.cf.zones.list(name=self.domain)
             if len(zones.result) == 0:
-                raise (f"找不到網域 {self.domain}")
+                raise DomainNotFoundException(f"找不到網域 {self.domain}")
             zone_id = zones.result[0].id
             dest_ip = f"sub.{self.domain}"
             data = SRVRecordData(

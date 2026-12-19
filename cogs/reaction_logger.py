@@ -63,7 +63,7 @@ class reaction_logger(WebhookLogger):
         if payload.guild_id:
             location = f"{self.bot.get_guild(payload.guild_id)}的<#{payload.channel_id}>"
         else:
-            location = f"<@{payload.channel_id}>"
+            location = f"<#{payload.channel_id}>"
 
         avatar = (
             payload.member.display_avatar.url

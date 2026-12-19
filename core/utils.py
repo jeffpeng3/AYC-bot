@@ -1,5 +1,7 @@
+import logging
 import re
 
+from aiohttp import ClientTimeout
 from discord import Message
 from google.genai.types import (
     Blob,
@@ -7,6 +9,8 @@ from google.genai.types import (
 )
 
 from core.shared import get_client
+
+logger = logging.getLogger(__name__)
 
 MAX_LENGTH = 2000
 CODE_BLOCK_LANG = "python"
@@ -18,6 +22,8 @@ CODE_BLOCK_END_SAVE = 10
 PREFIX_TEXT_MIN_LENGTH = 100
 PUNCTUATION = '。！？'
 COMMA_PUNCTUATION = '，、；'
+IMAGE_DOWNLOAD_TIMEOUT = ClientTimeout(total=10)
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
 
 
 def _is_good_split_point(text: str, i: int) -> bool:
@@ -193,11 +199,19 @@ async def parse_message(message: Message) -> Part:
         postfix = ''
     part = Part(text=f'{prefix}{message.content}{postfix}')
     for file in message.attachments:
+        if file.size is not None and file.size > MAX_IMAGE_BYTES:
+            continue
         extension = file.filename.rsplit(".", 1)[-1].lower()
         if extension in IMAGE_EXTENSIONS:
             mime = MIME_TYPE_MAP[extension]
-            async with (await get_client()).get(file.url) as response:
-                image_raw = await response.read()
+            try:
+                async with (await get_client()).get(
+                    file.url, timeout=IMAGE_DOWNLOAD_TIMEOUT
+                ) as response:
+                    image_raw = await response.read()
+            except Exception:
+                logger.exception("圖片下載失敗: %s", file.filename)
+                continue
             part.inline_data = Blob(data=image_raw, mime_type=mime)
             break
     return part

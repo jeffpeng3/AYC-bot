@@ -11,12 +11,14 @@ from discord.abc import Messageable
 from discord.ext.commands import Cog
 
 ENTRY_CHANNEL_ID = 1153635272840458270
+DEDUPLICATE_WINDOW = 1800
 logger = logging.getLogger(__name__)
-
-deduplicate = {}
 
 
 class voice_rank(Cog):
+    def __init__(self) -> None:
+        self.deduplicate: dict[int, float] = {}
+
     @Cog.listener("on_voice_state_update")
     async def on_voice_state_update(
         self, member: Member, before: VoiceState, after: VoiceState
@@ -26,7 +28,10 @@ class voice_rank(Cog):
                 return
             if before.channel and before.channel.id != ENTRY_CHANNEL_ID:
                 return
-            if member.id in deduplicate and time() - deduplicate[member.id] < 1800:
+            if (
+                member.id in self.deduplicate
+                and time() - self.deduplicate[member.id] < DEDUPLICATE_WINDOW
+            ):
                 return
             base = member.guild.member_count - 1
             if base <= 0:
@@ -43,7 +48,11 @@ class voice_rank(Cog):
                 allowed_mentions=AllowedMentions.none(),
             )
         finally:
-            deduplicate[member.id] = time()
+            now = time()
+            self.deduplicate = {
+                k: v for k, v in self.deduplicate.items() if now - v < DEDUPLICATE_WINDOW
+            }
+            self.deduplicate[member.id] = now
 
 
 def setup(bot: Bot):

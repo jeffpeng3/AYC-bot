@@ -10,6 +10,9 @@ from core.shared import get_client
 
 class WebhookLogger(Cog):
     def __init__(self, bot: Bot, env_key: str):
+        url = getenv(env_key, "")
+        if not url:
+            raise RuntimeError(f"缺少環境變數 {env_key}")
         self.bot = bot
         self.env_key = env_key
         self.session: ClientSession | None = None
@@ -18,6 +21,4 @@ class WebhookLogger(Cog):
 
     async def _init(self) -> None:
         self.session = await get_client()
-        url = getenv(self.env_key, "")
-        if url:
-            self.webhook = Webhook.from_url(url, session=self.session)
+        self.webhook = Webhook.from_url(getenv(self.env_key), session=self.session)

@@ -18,6 +18,8 @@ class emoji(Cog):
 
     @Cog.listener("on_message")
     async def on_message(self, message: Message) -> None:
+        if message.author.bot:
+            return
         react = self.emoji_map.get(f'{message.author.id}', None)
         if react:
             try:

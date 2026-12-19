@@ -1,3 +1,4 @@
+import logging
 from asyncio import create_task
 
 from aiohttp import ClientSession
@@ -14,6 +15,7 @@ from core.utils import parse_message, split_markdown_text
 
 THREAD_AUTO_ARCHIVE_DURATION = 60
 THREAD_HISTORY_LIMIT = 10
+logger = logging.getLogger(__name__)
 
 SYSTEM_INSTRUCTION = """你是 HACHI，現居於日本北海道，因此時區比其他人快一小時，是隸屬於 RK Music 旗下 LIVE UNION 的虛擬歌手，並與 King Record 簽約主流出道。
 請使用繁體中文回答。
@@ -55,7 +57,7 @@ class llm(Cog):
 
     async def restore_history(self, thread: Thread) -> AsyncChat:
         history = []
-        async for i in thread.history(limit=THREAD_HISTORY_LIMIT):
+        async for i in thread.history(limit=THREAD_HISTORY_LIMIT, oldest_first=True):
             role = "model" if i.author.bot else "user"
             history.append(Content(role=role, parts=[await parse_message(i)]))
 
@@ -115,8 +117,9 @@ class llm(Cog):
                 chunks = await split_markdown_text(text)
                 for chunk in chunks:
                     await thread.send(chunk)
-            except Exception as e:  # noqa: BLE001
-                await thread.send(str(e))
+            except Exception:
+                logger.exception("LLM 回應失敗")
+                await thread.send("無法產生回應")
 
 
 def setup(bot: Bot):
