@@ -11,7 +11,7 @@ ENTRY_CHANNEL_ID = 1153635272840458270
 logger = logging.getLogger(__name__)
 
 
-class voice_rank:
+class voice_rank(Cog):
     @Cog.listener("on_voice_state_update")
     async def on_voice_state_update(
         self, member: Member, before: VoiceState, after: VoiceState
